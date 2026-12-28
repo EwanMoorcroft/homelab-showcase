@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Homeserver</title>
+  <link rel="stylesheet" href="/assets/portal.css">
+  <script defer src="/assets/portal.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to dashboard</a>
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="identity" href="#main"><span class="mark" aria-hidden="true">H</span> Homeserver</a>
+      <nav aria-label="Dashboard">
+        <span class="classic-nav">
+        <a href="#overview">Overview</a>
+        <a href="#energy">Energy</a>
+        <a href="#services">Services</a>
+        </span>
+      </nav>
+      <span class="status" id="host-status" role="status">Checking host</span>
+    </div>
+  </header>
+
+  <main id="main" class="frame">
+    <div data-page="overview">
+    <section class="intro" id="overview" aria-labelledby="overview-title">
+      <div>
+        <h1 id="overview-title">Server overview</h1>
+        <p id="sample-time">Waiting for the latest host reading</p>
+      </div>
+    </section>
+
+    <dl class="metrics classic-metrics" aria-label="Latest resource readings">
+      <div><dt>Disk used</dt><dd id="disk">—</dd><span id="disk-detail">Root filesystem</span></div>
+      <div><dt>Memory available</dt><dd id="memory">—</dd><span>Share of installed memory</span></div>
+      <div><dt>CPU pressure</dt><dd id="cpu">—</dd><span>60-second average</span></div>
+      <div><dt>CPU package temperature</dt><dd id="temperature">—</dd><span id="uptime">Host uptime</span></div>
+    </dl>
+    <div id="alerts" class="alerts" hidden></div>
+
+
+    <section class="card energy" id="energy" aria-labelledby="energy-title">
+      <div class="card-heading">
+        <div>
+          <h2 id="energy-title">CPU package energy</h2>
+          <p>Measured CPU energy · One-minute intervals · UTC</p>
+        </div>
+        <div class="filters">
+          <label class="filter">Period
+            <select id="period">
+              <option value="1h">Last hour</option>
+              <option value="24h">24 hours</option>
+              <option value="7d">7 days</option>
+              <option value="30d">30 days</option>
+              <option value="12mo">12 months</option>
+            </select>
+          </label>
+          <label class="filter">View
+            <select id="view">
+              <option value="timeline">Timeline</option>
+              <option value="time-of-day">Time of day</option>
+            </select>
+          </label>
+          <label class="filter">Chart
+            <select id="energy-measure">
+              <option value="average_w">Average power (W)</option>
+              <option value="kwh">Measured energy (kWh)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <dl class="energy-stats">
+        <div><dt>Latest power</dt><dd id="latest-w">—</dd></div>
+        <div><dt>Average</dt><dd id="average-w">—</dd></div>
+        <div><dt>Low</dt><dd id="low-w">—</dd></div>
+        <div><dt>Peak</dt><dd id="peak-w">—</dd></div>
+        <div><dt>Measured energy</dt><dd id="total-kwh">—</dd></div>
+      </dl>
+      <p id="coverage" class="note" aria-live="polite"></p>
+      <div id="energy-chart" class="plot" role="group" aria-label="Average CPU package power"></div>
+      <p class="selection" id="energy-detail" aria-live="polite"></p>
+      <details class="data-table" id="energy-table" hidden>
+        <summary>View energy data</summary>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th scope="col">UTC period</th><th scope="col">Average W</th><th scope="col">Low W</th><th scope="col">Peak W</th><th scope="col">kWh</th></tr></thead>
+            <tbody id="energy-rows"></tbody>
+          </table>
+        </div>
+      </details>
+      <p class="note">Wall-outlet electricity is not measured. CPU package energy excludes other components.</p>
+      <a id="energy-export" class="note" href="/api/energy.csv" download>Download CPU energy CSV</a>
+    </section>
+
+    <section class="card history" id="history" aria-labelledby="history-title">
+      <div class="card-heading">
+        <div><h2 id="history-title">Resource history</h2><p>Past 24 hours · UTC</p></div>
+        <div class="filters">
+          <label for="metric">Metric</label>
+          <select id="metric">
+            <option value="memory_available">Memory available</option>
+            <option value="disk_used">Disk used</option>
+            <option value="cpu_pressure">CPU pressure</option>
+            <option value="temperature_c">CPU package temperature</option>
+          </select>
+        </div>
+      </div>
+      <div id="host-chart" class="plot plot-small" aria-label="Resource readings"></div>
+      <p class="selection" id="host-detail" aria-live="polite"></p>
+    </section>
+
+    <section class="card" id="recovery" aria-labelledby="recovery-title">
+      <div class="card-heading">
+        <div><h2 id="recovery-title">Recovery</h2><p>Example recovery status</p></div>
+      </div>
+      <dl class="recovery-stats">
+        <div><dt>Latest local backup</dt><dd id="backup-stamp">—</dd></div>
+        <div><dt>Latest restore test</dt><dd id="restore-stamp">—</dd></div>
+      </dl>
+    </section>
+
+    <section class="services classic-services" id="services" aria-labelledby="services-title">
+      <h2 id="services-title">Services</h2>
+      <p id="service-access-note" class="note" hidden>Example links are available on the local machine.</p>
+      <div class="service-grid">
+        <a class="service" aria-disabled="true" data-port="8123">
+          <span class="service-name">Home Assistant</span><span class="arrow" aria-hidden="true">↗</span>
+          <span>Smart home controls</span><span class="service-status" id="home-assistant-state"></span>
+        </a>
+        <a class="service" aria-disabled="true" data-port="8080">
+          <span class="service-name">FastAPI demo</span><span class="arrow" aria-hidden="true">↗</span>
+          <span>Live metrics and API docs</span><span class="service-status" id="demo-state"></span>
+        </a>
+        <a class="service" aria-disabled="true" data-port="8089">
+          <span class="service-name">Website preview</span><span class="arrow" aria-hidden="true">↗</span>
+          <span>Private website hosting</span><span class="service-status" id="website-state"></span>
+        </a>
+      </div>
+    </section>
+    </div>
+
+  </main>
+</body>
+</html>
